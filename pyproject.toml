@@ -1,0 +1,12 @@
+[project]
+name = "claude-code-clone-main-2"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+dependencies = [
+    "logfire>=4.15.1",
+    "pydantic>=2.12.4",
+    "pydantic-ai-slim[google]>=1.20.0",
+    "python-dotenv>=1.2.1",
+    "rich>=14.2.0",
+]
