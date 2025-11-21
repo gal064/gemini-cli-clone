@@ -87,11 +87,21 @@ GOOGLE_API_KEY=""
 
 Get your Google API key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
+### Configure the Model
+
+This tutorial uses Google Gemini 3 Pro Preview via the Generative Language API. The model is configured with:
+
+```python
+MODEL = os.getenv("MODEL", "google-gla:gemini-3-pro-preview")
+```
+
+You can customize the model by setting `MODEL` in your `.env` file if desired.
+
 ---
 
 ## 2) Basic agent
 
-In this step we build the smallest useful agent with 5 tools: `read_file`, `write_file`, `edit_file`, `bash`, and `todo_list`. No user confirmations, no background execution in `bash`, and no Logfire.
+In this step we build the smallest useful agent with 6 tools: `read_file`, `write_file`, `edit_file`, `bash`, `todo_list`, and `change_working_directory`. No user confirmations, no background execution in `bash`, and no Logfire.
 
 Create a **single file** `main.py` in your project root with the code below:
 
@@ -1106,7 +1116,6 @@ from pydantic_ai import (
     format_as_xml,
 )
 from pydantic_ai.mcp import MCPServerStdio
-from pydantic_ai.models.anthropic import AnthropicModelSettings
 from pydantic_ai.toolsets import FunctionToolset, ToolsetTool, WrapperToolset
 
 # Optional rich console for nicer output
@@ -1569,56 +1578,3 @@ if __name__ == "__main__":
     print("\n=== Agent Output ===\n")
     print(final)
 ````
-
----
-
-## 7) Using Google Gemini 3 Pro Preview
-
-In this tutorial, we're using Google Gemini 3 Pro Preview as the model provider. The agent will automatically use default model settings which are optimized for general-purpose tasks.
-
-### 7.1 Model Configuration
-
-The agents are configured to use Google Gemini 3 Pro Preview via the Generative Language API:
-
-```python
-MODEL = os.getenv("MODEL", "google-gla:gemini-3-pro-preview")
-
-coding_agent = Agent(
-    MODEL,
-    deps_type=Deps,
-    toolsets=[approval_toolset],
-    instructions=CODING_AGENT_INSTRUCTIONS,
-    retries=30,
-)
-
-qa_agent = Agent(
-    MODEL,
-    output_type=PromptedOutput(QAResult),
-    toolsets=[playwright_mcp_server],
-    tools=[todo_list],
-    instructions=QA_AGENT_INSTRUCTIONS,
-    retries=10,
-)
-```
-
-**Key Features:**
-
-- **Best-in-Class**: Gemini 3 Pro Preview is "the best model in the world for multimodal understanding" and Google's most powerful agentic model yet
-- **Enhanced Reasoning**: Superior native reasoning capabilities optimized for complex coding tasks
-- **Multi-modal Support**: Can process text, images, audio, and video inputs
-- **Massive Context**: Supports up to 1,048,576 input tokens for extremely large codebases
-- **Latest Model**: Uses the newest Gemini 3 Pro Preview released in November 2025
-- **Advanced Features**: Supports code execution, function calling, and structured outputs
-- **Reliable**: Uses the stable Generative Language API with simple API key authentication
-
-**Try it**
-
-```bash
-# Create a clean working directory so the agent does not edit this repo files (reset if exists)
-rm -rf temp && mkdir temp && cd temp
-
-# Run the agent pointing to the parent main.py - notice improved reasoning
-uv run ../main.py --task "Create a todo app. Should be a list of todos, with a textbox on top to add todos. Just type and enter to add. And an option to delete a todo or mark it as complete"
-```
-
-You should notice both agents take more time to think through their tasks but produce more thoughtful results - the coding agent creates better structured code and the QA agent performs more comprehensive testing.

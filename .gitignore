@@ -10,3 +10,6 @@ wheels/
 .venv
 .env
 temp/
+
+# macOS files
+.DS_Store
